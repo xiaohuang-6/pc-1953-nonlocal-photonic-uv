@@ -1,0 +1,92 @@
+{
+  "verified_typos_count": 10,
+  "verified_typos": [
+    {
+      "source": "arXiv:2503.00519",
+      "file": "Contributions/Mortensen/Mortensen.tex",
+      "line": 20,
+      "verified_text_contains": "\\mathscr{F}(t,\\boldsymbol{r}')",
+      "snippet": "\\mathscr{Z}(t,\\boldsymbol{r})= \\int_{-\\infty}^t dt'\\,\\int d\\boldsymbol{r}'\\, \\chi(t-t'; \\boldsymbol{r},\\boldsymbol{r}') \\mathscr{F}(t,\\boldsymbol{r}'),",
+      "issue": "Time argument typo in Volterra convolution Eq. (1): writes F(t, r') instead of F(t', r')."
+    },
+    {
+      "source": "arXiv:2503.00519",
+      "file": "Contributions/Christensen/Christensen.tex",
+      "line": 47,
+      "verified_text_contains": "\\llbracket \\mathbf{D}_\\perp\\rrbracket",
+      "snippet": "Unlike the bulk polarization, sourced by the $\\mathbf{E}$-field \\emph{amplitude}, the surface polarization is sourced by the interface-\\emph{discontinuities} $\\llbracket E_\\perp\\rrbracket$ and $\\llbracket \\mathbf{D}_\\perp\\rrbracket$.",
+      "issue": "Subscript typo: writes [[D_perp]] instead of [[D_par]] (compare Eq. (2) line 43)."
+    },
+    {
+      "source": "arXiv:2503.00519",
+      "file": "Contributions/Christensen/Christensen.tex",
+      "line": 56,
+      "verified_text_contains": "\\partial_y J_y(x)",
+      "snippet": "The $d_\\perp$ and $d_\\parallel$ parameters are the frequency-dependent centroids of the induced charge $\\rho(x)$ (shown) and the normal derivative of the interface-tangential current $\\partial_y J_y(x)$ (not shown).",
+      "issue": "Derivative typo in Fig. 1(a) caption: writes partial_y J_y(x) instead of partial_x J_y(x) (compare Eq. (1) line 29)."
+    },
+    {
+      "source": "arXiv:2503.00519",
+      "file": "Contributions/Christensen/Christensen.tex",
+      "line": 63,
+      "verified_text_contains": "r_{\\textit{p}}/r_{\\textit{p}}",
+      "snippet": "The angle- ($\\theta$) and frequency-dependent amplitude contrast $\\Psi$ and phase difference $\\Delta$ of the complex reflection ratio $r_{\\textit{p}}/r_{\\textit{p}} = e^{i\\Delta}\\tan \\Psi$ between {\\textit{p}}- and {\\textit{s}}-polarized light are conventionally used to obtain a material's permittivity by fitting to the classical Fresnel reflection coefficients $r_{\\textit{p},\\textit{s}}$.",
+      "issue": "Typo in Fig. 1(e,f) caption: writes r_p/r_p instead of r_p/r_s."
+    },
+    {
+      "source": "arXiv:2503.00519",
+      "file": "Contributions/Christensen/Christensen.tex",
+      "line": 102,
+      "verified_text_contains": "I \\omega d_\\parallel",
+      "snippet": "I \\omega d_\\parallel \\llbracket \\mathbf{D}_\\parallel \\rrbracket\\times \\hat{\\mathbf{n}}.&",
+      "issue": "Capitalization typo in Eq. (3): writes uppercase I instead of imaginary unit i."
+    },
+    {
+      "source": "arXiv:2503.00519",
+      "file": "Contributions/Christensen/Christensen.tex",
+      "line": 162,
+      "verified_text_contains": "spills out above the plasma frequency ($\\Re d_\\perp < 0$)",
+      "snippet": "Recent efforts have made strides towards broadband characterizations [Fig.~\\ref{fig:Christensen-Fig1}\\pnl{e,f}]~\\cite{Chen:2024b}, by incorporating the Feibelman parameters into ellipsometric analysis via Feibelman-corrected Fresnel reflection coefficients and, e.g., demonstrating that while Au spills in at typical surface plasmon frequencies ($\\Re d_\\perp < 0$), it spills out above the plasma frequency ($\\Re d_\\perp < 0$).",
+      "issue": "Sign typo: writes Re d_perp < 0 for spill-out above plasma frequency instead of Re d_perp > 0."
+    },
+    {
+      "source": "arXiv:2110.10768",
+      "file": "Chern.tex",
+      "line": 137,
+      "verified_text_contains": "\\gamma =-e/\\mu m^{\\ast }",
+      "snippet": "}\\varepsilon _{0}}$) and $\\gamma =-e/\\mu m^{\\ast }$ are the",
+      "issue": "Sign typo: damping rate gamma = +e/(mu m*) > 0 for positive e, mu, m* (not -e/(mu m*))."
+    },
+    {
+      "source": "arXiv:2110.10768",
+      "file": "Chern.tex",
+      "line": 352,
+      "verified_text_contains": "\\omega ^{2}+2\\beta ^{2}\\chi",
+      "snippet": "\\beta _{g} &=&\\varepsilon _{0}\\left( \\omega ^{2}+2\\beta ^{2}\\chi \\right)",
+      "issue": "Missing k^2 factor (dimensionally inconsistent): exact d(w*eps_g,nl)/dw has w^2 + 2 beta^2 k^2 chi."
+    },
+    {
+      "source": "arXiv:2110.10768",
+      "file": "Chern.tex",
+      "line": 413,
+      "verified_text_contains": "k_{\\max }=\\frac{\\beta }{\\omega }",
+      "snippet": "\\frac{1}{1-k^{2}/k_{\\max }^{2}},(k_{\\max }=\\frac{\\beta }{\\omega })$ \\\\",
+      "issue": "Inverted formula in Table I: writes k_max = beta/omega instead of k_max = omega/beta (compare line 192)."
+    },
+    {
+      "source": "arXiv:2110.10768",
+      "file": "Chern.tex",
+      "line": 416,
+      "verified_text_contains": "C_{2}=-1-\\text{sgn}(\\omega _{_{c}})",
+      "snippet": "\\multicolumn{2}{|c|}{} & $C_{2}=-1-\\text{sgn}(\\omega _{_{c}})/\\sqrt{1+(\\omega _{p}/\\omega _{_{c}})^{2}%",
+      "issue": "Missing sgn(omega_c) factor on the leading -1 (and on C_1 = +1 in line 415); compare line 386."
+    }
+  ],
+  "exact_verified_equations": [
+    "arXiv:2503.00519 Khurgin.tex L36/L43 (Lindhard small-q expansion -(3/5)q^2 exact)",
+    "arXiv:2508.12704 Eqs. (1b), (2), (27), (E8), (E9) (0 symbolic residual)",
+    "arXiv:2410.09906 Appendix A Eqs. (A2b)-(A2c) (exact match to 5x5 H_cutoff)",
+    "arXiv:1911.01463 L116 hydro quartic (exact up to nonzero factor k0^2*eps_inf)",
+    "arXiv:2110.10768 L155 adj(C) identity (0 symbolic residual)"
+  ]
+}

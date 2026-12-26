@@ -1,0 +1,57 @@
+{
+  "problem": "PC-001953",
+  "files": {
+    "README.md": {
+      "bytes": 4291,
+      "sha256": "1fe2e65f08002b8a29fe63a0abcb856bda9f9a4c165c8326df957218bfef5e92"
+    },
+    "check_output.txt": {
+      "bytes": 891,
+      "sha256": "94dbc2b7159a5c7d19976d898f945282be88ba7aedd9e05299ea3404552ffb2f"
+    },
+    "data/primary_audit.json": {
+      "bytes": 5509,
+      "sha256": "db67e47bbd81aa9de28a5a43fdd7b472730f3957d15b573d46bf174fc657d101"
+    },
+    "data/thm1_hermite_vlasov.json": {
+      "bytes": 4646,
+      "sha256": "c4b6eac4a293217d454c8d478e88938add7157c027fd1aba06bbc9b1bbd6383f"
+    },
+    "data/thm2_vb_topology_uv.json": {
+      "bytes": 2797,
+      "sha256": "0cd12c8e0ffd007c6e1663f70d46516336f47c180a5f06ee561ac29aa29f4d12"
+    },
+    "data/thm3_wedge_feibelman_ldos.json": {
+      "bytes": 7683,
+      "sha256": "9f07a7aa4b6e859a7fe74b4601e480f5af16f24afa646d0fdc0b17c5ecdad2b6"
+    },
+    "data/thm4_ep_ring_certs.json": {
+      "bytes": 5531,
+      "sha256": "cdef420654e9fe2b7cec79f84525f107d180af3f779889baf624d0f8e6c2d84e"
+    },
+    "log.md": {
+      "bytes": 4314,
+      "sha256": "c3c2b399f9888999eeb66d557b2d56bfa7226270c98b3cb9eb28a2a9d0610fba"
+    },
+    "proof.md": {
+      "bytes": 52104,
+      "sha256": "b094dc8b079087871333c1e4d38add7ad09bece62dc506d0b126510e99da5125"
+    },
+    "summary.json": {
+      "bytes": 865,
+      "sha256": "049e49dd50119b0b7ba33ccc8cb0e94dbc97b2ff9bfdcbd55d25337c81e154a7"
+    },
+    "trace/events.jsonl": {
+      "bytes": 1027420,
+      "sha256": "3602c5e60e906ec84dde20e3f90788046ac247ed26d9316e421e85ff92257feb"
+    },
+    "verify.py": {
+      "bytes": 22697,
+      "sha256": "3e982ebdcc064739eacbd88a12e0005bb984c0d443f8eccbcf040d5faef4b6cf"
+    },
+    "verify.sh": {
+      "bytes": 252,
+      "sha256": "71adb55fc736b6e005d4515b5b2b0e08b394a091ee1f97e736520bdee2823442"
+    }
+  }
+}

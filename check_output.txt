@@ -1,0 +1,6 @@
+THEOREM1_OK
+THEOREM2_OK
+THEOREM3_OK
+THEOREM4_OK
+AUDIT_OK
+SUMMARY_JSON={"audit_verified_typos_count": 10, "claim_type": "partial_result", "primary_sources_count": 5, "prior_accepted_issue": "#3074", "problem": "PC-1953", "tamper_tests_rejected": "16/16", "thm1_cartan_residual": "0", "thm1_cutoff5_lateral_slope": "1.8888", "thm1_hermite_C_gap1_N8_pos": 69, "thm1_hermite_Nmax_certified": "1..8", "thm2_Q_upper_k_gt_1": "-0.9905069930069930069930", "thm2_Q_upper_k_le_1": "-2.198846935704362294009", "thm2_gordeyev_k200_eg_pred4_re": "1.001077", "thm2_vb_passivity_min_eig": "0.069257", "thm3_ldos_bohm_z0": "5.793765895", "thm3_ldos_gauss_z0": "9883.273894", "thm3_wedge_E8_E9_exact": true, "thm3_wedge_im_exp_num": "2*alpha*w**2*wm*(4*w0 + 3*wm)", "thm4_ep_rings_krawczyk_count": 7, "thm4_ep_wc0p6_gam_upper": "1.037095814524261259841", "thm4_ep_wc0p6_k_upper": "0.9892547966097551775316"}
