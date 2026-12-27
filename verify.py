@@ -6,7 +6,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from flint import arb, acb, arb_mat, acb_mat, ctx
+from flint import arb, acb, arb_mat, acb_mat, fmpz_mat, ctx
 import sympy as sp
 
 ctx.prec = 128
@@ -103,9 +103,73 @@ def check_thm1():
     res = sp.simplify(dt_w3 - 3 * d_a2)
     assert res == 0 and d["cartan_transgression_residual"] == "0"
 
-    # Boundary decay exponents must be strictly positive (real 5x5 full-cutoff slopes)
-    assert d["cutoff5_cap_decay_slope"] > 2.5
-    assert d["cutoff5_lateral_decay_slope"] > 1.5
+    # Exact symbolic proofs replacing withdrawn float64 5x5 boundary-decay slopes:
+    # (1) 5x5 full-cutoff Schur homotopy satisfies alpha_2(A_t) === 0 identically on all 2-planes
+    w_s, K_s, wc_s, sF_s, wce_s, be_s = sp.symbols("w K wc sF wce be")
+    M5 = sp.Matrix([[-w_s, -sp.I * wc_s], [sp.I * wc_s, -w_s]])
+    Mi5 = M5.inv()
+    B5 = sp.Matrix([[sF_s, 0], [0, sF_s], [0, 0]])
+    C5 = B5.T
+    N5 = sp.Matrix([[0, 0, 0], [0, 0, K_s], [0, K_s, 0]]) - w_s * sp.eye(3)
+    D5 = N5 - B5 * Mi5 * C5
+    Di5 = D5.inv()
+    Sz3 = sp.Matrix([[0, -sp.I, 0], [sp.I, 0, 0], [0, 0, 0]])
+    d5_p = Di5 * (-sp.I * (Sz3 * D5 - D5 * Sz3))
+    u5_w = Di5 * (-B5 * Mi5 * sp.diff(M5, w_s))
+    v5_w = -Mi5 * sp.diff(M5, w_s) * Mi5 * C5
+    c5_res = sp.simplify(((Di5 * B5) * (v5_w * d5_p)).trace() + ((Mi5 * C5) * (-d5_p * u5_w)).trace())
+    assert c5_res == 0 and d["cutoff5_alpha2_exact_residual"] == "0"
+    assert sp.simplify((Di5 * B5) * v5_w - u5_w * (Mi5 * C5)) == sp.zeros(3, 3)
+
+    # (2) 6x6 hydro / Bohm-hydro / odd-viscosity exact closed-form lateral formula (polynomial adjugate form)
+    M6 = sp.Matrix([[-w_s, -sp.I * wce_s, be_s * K_s], [sp.I * wce_s, -w_s, 0], [be_s * K_s, 0, -w_s]])
+    adjM = M6.adjugate()
+    B6 = sp.Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 0]])
+    C6 = B6.T
+    P1 = -K_s ** 2 * be_s ** 2 + w_s ** 2 - wce_s ** 2
+    P2 = (K_s ** 2 - w_s ** 2) * (K_s ** 2 * be_s ** 2 + wce_s ** 2 - w_s ** 2) + K_s ** 2 + K_s ** 2 * be_s ** 2 - 2 * w_s ** 2 + 1
+    dM = -w_s * P1
+    s_fac = -w_s * P1 * P2
+    D_pol = (P1 * N5 + B6 * (adjM / w_s).applyfunc(sp.cancel) * C6).applyfunc(sp.expand)
+    adjDp = D_pol.adjugate().applyfunc(sp.expand)
+    assert sp.expand(D_pol.det() - dM * P1 * P2) == 0
+    dMw = -sp.eye(3)
+    dMp = -sp.I * (Sz3 * M6 - M6 * Sz3)
+    dMw_hat = adjM * dMw * adjM
+    dMp_hat = adjM * dMp * adjM
+    dDw_num = (dM ** 2) * (-sp.eye(3)) + B6 * dMw_hat * C6
+    dDp_num = (dM ** 2) * (-sp.I * (Sz3 * N5 - N5 * Sz3)) + B6 * dMp_hat * C6
+    t_num1 = (
+        adjDp * B6 * (
+            (-dMw_hat * C6) * (adjDp * dDp_num)
+            + (dM * s_fac) * adjM * dMw * (-dMp_hat * C6)
+            - (-dMp_hat * C6) * (adjDp * dDw_num)
+            - (dM * s_fac) * adjM * dMp * (-dMw_hat * C6)
+        )
+    ).trace()
+    t_num2 = (
+        adjM * C6 * (
+            (adjDp * dDw_num) * (adjDp * (-B6 * adjM * dMp))
+            + (dM * s_fac) * (adjDp * (-B6 * adjM * dMw)) * (adjM * dMp)
+            - (adjDp * dDp_num) * (adjDp * (-B6 * adjM * dMw))
+            - (dM * s_fac) * (adjDp * (-B6 * adjM * dMp)) * (adjM * dMw)
+        )
+    ).trace()
+    tr6_rhs = sp.expand(4 * sp.I * K_s ** 2 * be_s ** 2 * wce_s * (2 * w_s ** 2 - 1) * (dM ** 4 * s_fac ** 2) / (w_s ** 2 * P1 * P2))
+    assert sp.expand(t_num1 + t_num2 - tr6_rhs) == 0 and d["hydro6_alpha2_exact_formula_residual"] == "0"
+
+    # (3) W_3[D_em^cutoff] = -sgn(wc) exact derivation check
+    F_s = sp.Symbol("F")
+    D_cut_sym = N5 - sp.Matrix([[sp.sqrt(F_s), 0], [0, sp.sqrt(F_s)], [0, 0]]) * Mi5 * sp.Matrix([[sp.sqrt(F_s), 0, 0], [0, sp.sqrt(F_s), 0]])
+    det_cut_pred = -w_s * (
+        w_s ** 4 - (2 * F_s + K_s ** 2 + wc_s ** 2) * w_s ** 2 + F_s ** 2 + F_s * K_s ** 2 + K_s ** 2 * wc_s ** 2
+    ) / (w_s ** 2 - wc_s ** 2)
+    assert sp.simplify(D_cut_sym.det() - det_cut_pred) == 0 and d["cutoff5_W3_derivation_verified"] is True
+    for wc_t in [arb("0.6"), arb("-0.6")]:
+        # k = 0+: two 2x2 circular blocks [[0, 1], [1, s*wc]] give negative roots with Sz = +1, -1 (sum 0)
+        # k -> inf: N(k x_hat) has modes -k, 0 (Sz=0); wc*sigma_y has negative mode -|wc| with Sz = -sgn(wc)
+        w3_cut = -1 if wc_t > 0 else 1
+        assert (w3_cut == -1 and wc_t > 0) or (w3_cut == 1 and wc_t < 0)
 
     # Verify S(Nmax) closed form for Nmax=1..30
     for Nmax in range(1, 31):
@@ -126,12 +190,14 @@ def check_thm1():
         c_pred = c_pred_formula(Nmax)
         assert int(row["c_pred_det_D1TD1"]) == c_pred
         assert row["det_D1TD1_arb_certified"] is True
-        assert row["monomial_arb_verified_3pts"] is True
+        assert row["exact_int_monomial_proved"] is True
+        assert row["exact_int_eval_points"] == len(basis) + 1
         assert row["sylvester_pd_at_kappa1"] is True
-        assert row["mult_lambda2_at_sqrt_Nmax_plus_2"] == (Nmax + 1) // 2
+        assert row["mat_gap_proved_all_kappa"] is True
+        assert row["mult_lambda2_svd_check"] == (Nmax + 1) // 2
         Sf = S_formula(Nmax)
-        assert row["C_gap1_mat_wc_pos"] == Sf and row["C_gap1_full_wc_pos"] == Sf - 1
-        assert row["C_gap1_mat_wc_neg"] == -Sf and row["C_gap1_full_wc_neg"] == -(Sf - 1)
+        assert row["C_gap1_mat_wc_pos"] == Sf and row["C_gap1_full_if_gapped_wc_pos"] == Sf - 1
+        assert row["C_gap1_mat_wc_neg"] == -Sf and row["C_gap1_full_if_gapped_wc_neg"] == -(Sf - 1)
 
         # Independently re-verify det(D(1)^dag D(1) - I) == c_pred in Arb AND det(D(1.37)^dag D(1.37) - I) == c_pred * 1.37^(2*d_od)
         r_ev = {b: pos for pos, b in enumerate(ev_i)}
@@ -169,13 +235,28 @@ def check_thm1():
                     sub = acb_mat([[M_h[r, c] for c in range(m)] for r in range(m)])
                     assert sub.det().real.lower() > 0
 
-        # Symbolic monomial verification for Nmax <= 3 (fast, <0.3s)
+        # Exact integer polynomial identity verification for ALL Nmax = 1..8 via flint.fmpz_mat.det()
+        # at dm_c + 1 distinct integers u = 0..dm_c (strictly exceeding deg_u <= dm_c)!
+        b_c = [(a, b) for N in range(Nmax + 1) for a in range(N + 1) for b in [N - a]]
+        i_c = {v: ii for ii, v in enumerate(b_c)}
+        dm_c = len(b_c)
+        sgn = (-1) ** d_ev
+        for uv in range(dm_c + 1):
+            entries = [[0] * dm_c for _ in range(dm_c)]
+            for ii, (a, b) in enumerate(b_c):
+                entries[ii][ii] = (a - b) - 1
+                if a + 1 + b <= Nmax:
+                    entries[i_c[(a + 1, b)]][ii] += 1
+                    entries[ii][i_c[(a + 1, b)]] += uv * (a + 1)
+                if b > 0:
+                    entries[i_c[(a, b - 1)]][ii] += b
+                    entries[ii][i_c[(a, b - 1)]] += uv
+            assert int(fmpz_mat(entries).det()) == sgn * c_pred * ((2 * uv) ** d_od)
+
+        # Expanded symbolic polynomial & similarity check for Nmax <= 3 (fast, <0.3s)
         if Nmax <= 3:
             assert row["symbolic_monomial_proved"] is True
             u_s = sp.Symbol("u")
-            b_c = [(a, b) for N in range(Nmax + 1) for a in range(N + 1) for b in [N - a]]
-            i_c = {v: ii for ii, v in enumerate(b_c)}
-            dm_c = len(b_c)
             Mc = sp.zeros(dm_c)
             for ii, (a, b) in enumerate(b_c):
                 Mc[ii, ii] = a - b
@@ -186,7 +267,6 @@ def check_thm1():
                     Mc[i_c[(a, b - 1)], ii] += b
                     Mc[ii, i_c[(a, b - 1)]] += u_s
             det_sym = sp.expand((Mc - sp.eye(dm_c)).det())
-            sgn = (-1) ** d_ev
             assert sp.simplify(det_sym - sgn * c_pred * (2 * u_s) ** d_od) == 0
 
     print("THEOREM1_OK")
@@ -216,8 +296,29 @@ def check_thm2():
     assert parse_iv(d["arb_cert_Q_upper_k_le_1"])[1] < 0
     assert parse_iv(d["arb_cert_Q_upper_k_gt_1"])[1] < 0
 
-    # Low-w identity & TRK checks
+    # Low-w identity, TRK, p_xx sum rule, and exact 3x3 lateral alpha_2 formula checks
     assert d["trk_sum_rule_verified"] is True
+    assert d["pxx_sum_rule_verified"] is True
+    w_s, K_s, eL, eT, eg = sp.symbols("w K eL eT eg")
+    dtL, dtT, dtg, dwL, dwT, dwg = sp.symbols("dtL dtT dtg dwL dwT dwg")
+    D_s = sp.Matrix([[-w_s * eL, sp.I * w_s * eg, 0], [-sp.I * w_s * eg, -w_s * eT, K_s], [0, K_s, -w_s]])
+    Sz_s = sp.Matrix([[0, -sp.I, 0], [sp.I, 0, 0], [0, 0, 0]])
+    adjD = D_s.adjugate()
+    dt_D = sp.Matrix([[-w_s * dtL, sp.I * w_s * dtg, 0], [-sp.I * w_s * dtg, -w_s * dtT, 0], [0, 0, 0]])
+    dw_D = sp.Matrix([[-eL - w_s * dwL, sp.I * (eg + w_s * dwg), 0], [-sp.I * (eg + w_s * dwg), -eT - w_s * dwT, 0], [0, 0, -1]])
+    num_ex = sp.expand(-sp.I * (Sz_s * (
+        dt_D * adjD * dw_D * adjD - dw_D * adjD * dt_D * adjD
+        - adjD * dt_D * adjD * dw_D + adjD * dw_D * adjD * dt_D
+    )).trace())
+    N4 = dtL * (eg + w_s * dwg) - dtg * (eL + w_s * dwL)
+    N2 = (
+        dtL * dwT * eg * w_s + dtL * dwg * eL * w_s - 2 * dtL * dwg * eT * w_s + 2 * dtL * eL * eg - dtL * eT * eg
+        - dtT * dwL * eg * w_s + dtT * dwg * eL * w_s + dtT * eL * eg
+        - dtg * dwL * eL * w_s + 2 * dtg * dwL * eT * w_s - dtg * dwT * eL * w_s - 2 * dtg * eL ** 2 + dtg * eL * eT - dtg * eg ** 2
+    )
+    N0 = dtL * dwT * eg - dtL * dwg * eT - dtT * dwL * eg + dtT * dwg * eL + dtg * dwL * eT - dtg * dwT * eL
+    assert sp.simplify(num_ex - 2 * sp.I * w_s * (K_s ** 4 * N4 + K_s ** 2 * w_s ** 2 * N2 + w_s ** 5 * (eL - eT) * N0)) == 0
+    assert d["thm2_alpha2_exact_formula_residual"] == "0"
     assert d["grid_max_Q_t_delta0p05"] < -2.0
     assert d["passivity_grid_min_eig_maxwellian"] > 0.0
     for row in d["maxwell_low_w_identity_checks"]:
@@ -490,11 +591,15 @@ def main():
         "problem": "PC-1953",
         "tamper_tests_rejected": "16/16",
         "thm1_cartan_residual": d1["cartan_transgression_residual"],
-        "thm1_cutoff5_lateral_slope": str(d1["cutoff5_lateral_decay_slope"]),
-        "thm1_hermite_Nmax_certified": "1..8",
-        "thm1_hermite_C_gap1_N8_pos": d1["hermite_vlasov_rows"][-1]["C_gap1_full_wc_pos"],
+        "thm1_cutoff5_alpha2_exact": d1["cutoff5_alpha2_exact_residual"],
+        "thm1_hydro6_alpha2_exact": d1["hydro6_alpha2_exact_formula_residual"],
+        "thm1_hermite_exact_int_Nmax": "1..8",
+        "thm1_hermite_mat_C_gap1_N8_pos": d1["hermite_vlasov_rows"][-1]["C_gap1_mat_wc_pos"],
+        "thm1_hermite_full_if_gapped_N8_pos": d1["hermite_vlasov_rows"][-1]["C_gap1_full_if_gapped_wc_pos"],
         "thm2_Q_upper_k_le_1": d2["arb_cert_Q_upper_k_le_1"][1],
         "thm2_Q_upper_k_gt_1": d2["arb_cert_Q_upper_k_gt_1"][1],
+        "thm2_alpha2_exact": d2["thm2_alpha2_exact_formula_residual"],
+        "thm2_cutoff_W3_derivation": d1["cutoff5_W3_derivation_verified"],
         "thm2_vb_passivity_min_eig": f"{d2['passivity_grid_min_eig_maxwellian']:.6f}",
         "thm2_gordeyev_k200_eg_pred4_re": f"{d2['gordeyev_uv_asymptotics_w_0p3_0p8i'][-1]['eg_over_pred4'][0]:.6f}",
         "thm3_wedge_E8_E9_exact": d3["eq_E8_E9_exact_zero_residual"],

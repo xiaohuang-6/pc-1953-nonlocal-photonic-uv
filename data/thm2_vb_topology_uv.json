@@ -30,6 +30,8 @@
     }
   ],
   "trk_sum_rule_verified": true,
+  "pxx_sum_rule_verified": true,
+  "thm2_alpha2_exact_formula_residual": "0",
   "grid_max_Q_t_delta0p05": -2.7807167832167834,
   "arb_cert_Q_upper_k_le_1": [
     "-2.198846935704362294010",
